@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North America Ski Resort Rankings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE9;
+    --border: rgba(0,0,0,0.10);
+    --border-med: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text-muted: #6B6860;
+    --text-dim: #9E9C97;
+    --snow: #2A6DB5;
+    --qual: #1A7A56;
+    --terr: #A05C10;
+    --crowd: #7040A0;
+    --accent: #2A6DB5;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: #1A2438;
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+  }
+
+  .header-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.4rem;
+    color: #fff;
+  }
+
+  header p {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.5;
+  }
+
+  .main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 3rem;
+  }
+
+  /* Controls */
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 700px) {
+    .controls { grid-template-columns: 1fr 1fr; }
+    header h1 { font-size: 1.5rem; }
+  }
+
+  .ctrl {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .ctrl-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .ctrl-label span {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 11px;
+  }
+
+  input[type=range] {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #DDD;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text);
+    cursor: pointer;
+  }
+
+  /* Filters */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    align-items: center;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 2px;
+  }
+
+  .fbtn {
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 0.5px solid var(--border-med);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .fbtn:hover { background: var(--surface2); color: var(--text); }
+
+  .fbtn.active {
+    background: #1A2438;
+    color: #fff;
+    border-color: #1A2438;
+    font-weight: 500;
+  }
+
+  #count-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  /* Legend */
+  .legend-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    font-size: 11px;
+    color: var(--text-muted);
+    align-items: center;
+  }
+
+  .lswatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+
+  .crowd-legend { margin-left: 8px; display: flex; gap: 6px; align-items: center; }
+
+  /* Table */
+  .col-heads {
+    display: grid;
+    grid-template-columns: 24px 1fr 46px 46px 46px 46px 140px 54px;
+    gap: 5px;
+    align-items: end;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-med);
+    margin-bottom: 2px;
+  }
+
+  @media (max-width: 700px) {
+    .col-heads { grid-template-columns: 20px 1fr 38px 38px 38px 38px 90px 46px; gap: 3px; }
+    .row { grid-template-columns: 20px 1fr 38px 38px 38px 38px 90px 46px !important; gap: 3px; }
+  }
+
+  .col-heads span {
+    font-size: 9px;
+    color: var(--text-dim);
+    font-weight: 500;
+    text-align: right;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .col-heads span:nth-child(2) { text-align: left; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 24px 1fr 46px 46px 46px 46px 140px 54px;
+    gap: 5px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--border);
+    transition: background 0.1s;
+    cursor: default;
+  }
+
+  .row:last-child { border-bottom: none; }
+  .row:hover { background: var(--surface); border-radius: 6px; padding-left: 4px; padding-right: 4px; }
+
+  .rank {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+    text-align: right;
+  }
+
+  .rname {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .rmeta {
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .ctag {
+    font-size: 8px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+
+  .tag-us { background: #E3EEFA; color: #1A4A80; }
+  .tag-ca { background: #E2F1E8; color: #1A5C32; }
+
+  .crowd-pill {
+    font-size: 8px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+
+  .crowd-1 { background: #E2F1E8; color: #1A5C32; }
+  .crowd-2 { background: #FDF0DC; color: #7A4A08; }
+  .crowd-3 { background: #FDEAE5; color: #8A2A18; }
+
+  .score-cell {
+    font-size: 11px;
+    text-align: right;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-wrap {
+    position: relative;
+    height: 7px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-seg {
+    position: absolute;
+    top: 0;
+    height: 100%;
+  }
+
+  .unified-score {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 1.5rem;
+    line-height: 1.7;
+    max-width: 800px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 10px;
+    color: var(--text-dim);
+    border-top: 0.5px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  /* Tooltip */
+  .row[title]:hover::after {
+    content: attr(title);
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1A2438;
+    color: #fff;
+    font-size: 11px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    max-width: 420px;
+    width: max-content;
+    z-index: 100;
+    pointer-events: none;
+    line-height: 1.5;
+    font-family: 'DM Sans', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>North America Ski Resort Rankings</h1>
+    <p>Adjust the weights to rank 25 major resorts by what matters most to you.<br>Hover any row for crowd & terrain detail.</p>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="controls">
+    <div class="ctrl">
+      <div class="ctrl-label">Snowfall volume <span id="w1v">30%</span></div>
+      <input type="range" min="0" max="100" value="30" step="5" id="w1">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-label">Snow quality <span id="w2v">30%</span></div>
+      <input type="range" min="0" max="100" value="30" step="5" id="w2">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-label">Terrain quality <span id="w3v">25%</span></div>
+      <input type="range" min="0" max="100" value="25" step="5" id="w3">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-label">Low crowds <span id="w4v">15%</span></div>
+      <input type="range" min="0" max="100" value="15" step="5" id="w4">
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <span class="filter-label">Filter:</span>
+    <button class="fbtn active" data-filter="all">All NA</button>
+    <button class="fbtn" data-filter="US">US only</button>
+    <button class="fbtn" data-filter="CA">Canada only</button>
+    <button class="fbtn" data-filter="rocky">Rockies</button>
+    <button class="fbtn" data-filter="pnw">Pacific NW</button>
+    <button class="fbtn" data-filter="sierra">Sierra / CA</button>
+    <button class="fbtn" data-filter="east">East</button>
+    <span id="count-label"></span>
+  </div>
+
+  <div class="legend-row">
+    <span><span class="lswatch" style="background:#2A6DB5;"></span>Snowfall</span>
+    <span><span class="lswatch" style="background:#1A7A56;"></span>Snow quality</span>
+    <span><span class="lswatch" style="background:#A05C10;"></span>Terrain</span>
+    <span><span class="lswatch" style="background:#7040A0;"></span>Low crowds</span>
+    <span class="crowd-legend">
+      Crowds:
+      <span class="crowd-pill crowd-1">quiet</span>
+      <span class="crowd-pill crowd-2">moderate</span>
+      <span class="crowd-pill crowd-3">busy</span>
+    </span>
+  </div>
+
+  <div class="col-heads">
+    <span></span>
+    <span>Resort</span>
+    <span>Snow"</span>
+    <span>Qual</span>
+    <span>Terr</span>
+    <span>Crowd</span>
+    <span>Score breakdown</span>
+    <span>/100</span>
+  </div>
+
+  <div id="resort-list"></div>
+
+  <p class="note">
+    <strong>Snowfall</strong> normalized to 100 (max = Alyeska 669"). <strong>Snow quality</strong> based on avg snow-to-liquid ratio (SLR) — Utah Wasatch elite (95), Steamboat (97), CO continental (82–88), WY intermountain (80–85), BC interior (75–82), Cascades/Sierra (35–52), East (34–36). <strong>Terrain</strong> composite of vertical drop, skiable acreage, expert % and variety. <strong>Crowd score</strong> (higher = less crowded) based on skier visits per acre, pass inclusion, drive-market proximity and expert consensus. All scores are informed estimates — hover rows for context. Sliders normalize so weights always sum to 100%.
+  </p>
+
+</div>
+
+<footer>
+  Built from publicly available resort data &amp; expert consensus · Scores are estimates, not official rankings
+</footer>
+
+<script>
+const C = { snow:"#2A6DB5", qual:"#1A7A56", terr:"#A05C10", crowd:"#7040A0" };
+
+const resorts = [
+  { name:"Alta / Snowbird",     country:"US", region:"rocky",  state:"UT", inches:547, snowScore:82, qualScore:95, terrScore:88, crowdScore:45, crowdLabel:"busy",     note:"Snowbird tram lines can be 45min+ on powder days; Alta is ski-only which limits boarder crowds but still heavy after storms. Cottonwood Canyon road closures compound issues." },
+  { name:"Jackson Hole",        country:"US", region:"rocky",  state:"WY", inches:459, snowScore:69, qualScore:82, terrScore:97, crowdScore:52, crowdLabel:"moderate", note:"Remote (45min from JAC airport) keeps casual crowds down. Post-storm tram line can be 1-2hrs. Terrain absorbs crowds well due to sheer size. Epic pass brings volume." },
+  { name:"Revelstoke",          country:"CA", region:"pnw",    state:"BC", inches:413, snowScore:62, qualScore:80, terrScore:99, crowdScore:78, crowdLabel:"quiet",    note:"Remote (2.5hr from Kelowna), limited lodging capacity. Among least crowded major NA resorts. Lines rare even on weekends." },
+  { name:"Whistler Blackcomb",  country:"CA", region:"pnw",    state:"BC", inches:460, snowScore:69, qualScore:62, terrScore:98, crowdScore:30, crowdLabel:"busy",     note:"Most visited resort in NA (~3M visits/yr). Peak days see 30-60min gondola waits. 8,000ac absorbs crowds but busy periods are genuinely hectic." },
+  { name:"Steamboat",           country:"US", region:"rocky",  state:"CO", inches:328, snowScore:49, qualScore:97, terrScore:78, crowdScore:62, crowdLabel:"moderate", note:"Extra hour from Denver vs. I-70 resorts keeps drive crowds lower. Ikon pass increased volume. Locals report much shorter lines than Breck/Vail." },
+  { name:"Telluride",           country:"US", region:"rocky",  state:"CO", inches:300, snowScore:45, qualScore:87, terrScore:86, crowdScore:75, crowdLabel:"quiet",    note:"Remote San Juans (1hr from regional Montrose airport, no I-70 access). Small village limits lodging. Consistent praise for short lift lines." },
+  { name:"Grand Targhee",       country:"US", region:"rocky",  state:"WY", inches:500, snowScore:75, qualScore:80, terrScore:72, crowdScore:85, crowdLabel:"quiet",    note:"West side of the Tetons. No major pass, small village, ~500k annual visits. Regularly cited as one of the least crowded quality resorts in NA." },
+  { name:"Kicking Horse",       country:"CA", region:"rocky",  state:"BC", inches:300, snowScore:45, qualScore:82, terrScore:90, crowdScore:82, crowdLabel:"quiet",    note:"Remote Golden BC, not on Epic or Ikon. Small lift system limits capacity. Consistently short lines, minimal BC interior crowds." },
+  { name:"Snowbird",            country:"US", region:"rocky",  state:"UT", inches:500, snowScore:75, qualScore:93, terrScore:87, crowdScore:42, crowdLabel:"busy",     note:"Shares Cottonwood Canyon with Alta. Tram wait is legendary. Ikon pass has amplified crowds. Canyon road closures can strand visitors." },
+  { name:"Solitude / Brighton", country:"US", region:"rocky",  state:"UT", inches:500, snowScore:75, qualScore:93, terrScore:76, crowdScore:58, crowdLabel:"moderate", note:"Big Cottonwood Canyon gets fewer visitors than Little Cottonwood. Brighton on Ikon adds volume. Solitude lives up to its name on most days." },
+  { name:"Crested Butte",       country:"US", region:"rocky",  state:"CO", inches:231, snowScore:35, qualScore:86, terrScore:88, crowdScore:80, crowdLabel:"quiet",    note:"Remote (40min from Gunnison regional airport). Not on I-70 corridor. 'Last Great Ski Town' ethos. Short lift lines consistently praised." },
+  { name:"Big Sky",             country:"US", region:"rocky",  state:"MT", inches:400, snowScore:60, qualScore:84, terrScore:85, crowdScore:88, crowdLabel:"quiet",    note:"Over 1 acre of terrain per skier. Easily least crowded of the nation's highest-tier marquee resorts. Moonlight Basin side often nearly empty." },
+  { name:"Taos",                country:"US", region:"rocky",  state:"NM", inches:305, snowScore:46, qualScore:90, terrScore:80, crowdScore:78, crowdLabel:"quiet",    note:"Remote New Mexico, small regional airport, not on Epic or Ikon. Historically short lines. Passionate local culture keeps casual crowds low." },
+  { name:"Wolf Creek",          country:"US", region:"rocky",  state:"CO", inches:430, snowScore:64, qualScore:85, terrScore:62, crowdScore:86, crowdLabel:"quiet",    note:"True middle of nowhere (US-160, far from I-70). No slopeside lodging. Powder often lasts days. No major pass pressure." },
+  { name:"Aspen / Snowmass",    country:"US", region:"rocky",  state:"CO", inches:300, snowScore:45, qualScore:85, terrScore:90, crowdScore:35, crowdLabel:"busy",     note:"4 mountains spread crowds but Aspen Village is world-famous with heavy destination traffic. Gondola lines can be 30-45min. Ikon pass drove big volume increase." },
+  { name:"Palisades Tahoe",     country:"US", region:"sierra", state:"CA", inches:450, snowScore:67, qualScore:50, terrScore:85, crowdScore:32, crowdLabel:"busy",     note:"Drive distance from Bay Area + massive resort = enormous crowds. KT-22 lines can be 1hr+. Epic pass amplified volume. Post-storm weekends particularly bad." },
+  { name:"Kirkwood",            country:"US", region:"sierra", state:"CA", inches:600, snowScore:90, qualScore:42, terrScore:80, crowdScore:55, crowdLabel:"moderate", note:"Less famous than Palisades/Heavenly. Higher base keeps casual skiers away. Quieter than I-80 corridor resorts." },
+  { name:"Mammoth Mountain",    country:"US", region:"sierra", state:"CA", inches:400, snowScore:60, qualScore:48, terrScore:82, crowdScore:28, crowdLabel:"busy",     note:"Southern CA's de facto ski resort. Drive crowds from LA are enormous. Weekend lines of 30-60min common. Sheer size helps but genuinely packed on peak days." },
+  { name:"Alyeska",             country:"US", region:"pnw",    state:"AK", inches:669, snowScore:100,qualScore:65, terrScore:70, crowdScore:90, crowdLabel:"quiet",    note:"Girdwood, Alaska — remote doesn't begin to cover it. Even on best powder days lines are minimal. ~250k annual visits. Local crowd is passionate and small." },
+  { name:"Mt. Baker",           country:"US", region:"pnw",    state:"WA", inches:668, snowScore:99, qualScore:38, terrScore:74, crowdScore:70, crowdLabel:"quiet",    note:"Remote Highway 542, no slopeside lodging, nearest city is Bellingham. Limited parking keeps capacity low. Cited as uncrowded even on powder days." },
+  { name:"Crystal Mountain",    country:"US", region:"pnw",    state:"WA", inches:486, snowScore:73, qualScore:52, terrScore:78, crowdScore:50, crowdLabel:"moderate", note:"WA's largest resort, 90min from Seattle. Weekend Seattle crowd is real. Weekdays are excellent. Large terrain helps spread people out." },
+  { name:"Banff / Lake Louise", country:"CA", region:"rocky",  state:"AB", inches:180, snowScore:27, qualScore:80, terrScore:88, crowdScore:60, crowdLabel:"moderate", note:"International destination but 4 resorts spread volume well. Sunshine and Louise can be busy; Norquay is often quiet. Crowds more spread across the week." },
+  { name:"Sun Valley",          country:"US", region:"rocky",  state:"ID", inches:220, snowScore:33, qualScore:82, terrScore:78, crowdScore:75, crowdLabel:"quiet",    note:"150mi east of Boise. Small regional airport limits arrival volume. Not on major multi-resort passes. SKI Magazine's #1 resort with consistently short lines." },
+  { name:"Jay Peak",            country:"US", region:"east",   state:"VT", inches:347, snowScore:52, qualScore:36, terrScore:58, crowdScore:55, crowdLabel:"moderate", note:"Far north Vermont (20mi from Canadian border) deters casual crowds. Not on Epic/Ikon. Remote but limited terrain makes lines worse on peak days." },
+  { name:"Stowe",               country:"US", region:"east",   state:"VT", inches:314, snowScore:47, qualScore:34, terrScore:62, crowdScore:38, crowdLabel:"busy",     note:"Most famous VT resort, Ikon pass, 4hr from Boston/NYC, busy on weekends. Front Four terrain gets bottlenecked. Gondola waits common post-storm." },
+];
+
+let activeFilter = "all";
+
+function render() {
+  const raw1=+document.getElementById('w1').value;
+  const raw2=+document.getElementById('w2').value;
+  const raw3=+document.getElementById('w3').value;
+  const raw4=+document.getElementById('w4').value;
+  const total=raw1+raw2+raw3+raw4||1;
+  const w1=raw1/total,w2=raw2/total,w3=raw3/total,w4=raw4/total;
+
+  document.getElementById('w1v').textContent=Math.round(w1*100)+'%';
+  document.getElementById('w2v').textContent=Math.round(w2*100)+'%';
+  document.getElementById('w3v').textContent=Math.round(w3*100)+'%';
+  document.getElementById('w4v').textContent=Math.round(w4*100)+'%';
+
+  let filtered=resorts;
+  if(activeFilter==="US") filtered=resorts.filter(r=>r.country==="US");
+  else if(activeFilter==="CA") filtered=resorts.filter(r=>r.country==="CA");
+  else if(activeFilter!=="all") filtered=resorts.filter(r=>r.region===activeFilter);
+
+  const scored=filtered.map(r=>({
+    ...r,
+    unified:Math.round(r.snowScore*w1+r.qualScore*w2+r.terrScore*w3+r.crowdScore*w4)
+  })).sort((a,b)=>b.unified-a.unified);
+
+  document.getElementById('count-label').textContent=scored.length+' resorts';
+
+  const list=document.getElementById('resort-list');
+  list.innerHTML='';
+
+  scored.forEach((r,i)=>{
+    const s1=r.snowScore*w1,s2=r.qualScore*w2,s3=r.terrScore*w3,s4=r.crowdScore*w4;
+    const segT=s1+s2+s3+s4||1;
+    const p1=(s1/segT)*100,p2=(s2/segT)*100,p3=(s3/segT)*100,p4=(s4/segT)*100;
+    const ctag=r.country==="CA"?"tag-ca":"tag-us";
+    const ctagL=r.country==="CA"?"CAN":"USA";
+    const crowdClass=r.crowdLabel==="quiet"?"crowd-1":r.crowdLabel==="moderate"?"crowd-2":"crowd-3";
+
+    const row=document.createElement('div');
+    row.className='row';
+    row.title=r.note;
+    row.innerHTML=`
+      <div class="rank">${i+1}</div>
+      <div>
+        <div class="rname">${r.name}</div>
+        <div class="rmeta">
+          <span class="ctag ${ctag}">${ctagL}</span>
+          <span>${r.state}</span>
+          <span class="crowd-pill ${crowdClass}">${r.crowdLabel}</span>
+        </div>
+      </div>
+      <div class="score-cell">${r.inches}"</div>
+      <div class="score-cell">${r.qualScore}</div>
+      <div class="score-cell">${r.terrScore}</div>
+      <div class="score-cell">${r.crowdScore}</div>
+      <div style="padding:0 2px;">
+        <div class="bar-wrap">
+          <div class="bar-seg" style="left:0;width:${p1.toFixed(1)}%;background:${C.snow};"></div>
+          <div class="bar-seg" style="left:${p1.toFixed(1)}%;width:${p2.toFixed(1)}%;background:${C.qual};"></div>
+          <div class="bar-seg" style="left:${(p1+p2).toFixed(1)}%;width:${p3.toFixed(1)}%;background:${C.terr};"></div>
+          <div class="bar-seg" style="left:${(p1+p2+p3).toFixed(1)}%;width:${p4.toFixed(1)}%;background:${C.crowd};"></div>
+        </div>
+      </div>
+      <div class="unified-score">${r.unified}</div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+['w1','w2','w3','w4'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+document.querySelectorAll('.fbtn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+    activeFilter=this.dataset.filter;
+    render();
+  });
+});
+render();
+</script>
+</body>
+</html>
